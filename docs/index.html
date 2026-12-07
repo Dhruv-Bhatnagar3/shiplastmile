@@ -547,7 +547,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--paper); border: 1px solid var(--ink);
-      max-width: 560px; width: 100%; padding: 26px; max-height: 90vh; overflow-y: auto;
+      max-width: 560px; width: 100%; padding: 26px; max-height: 680px; overflow-y: auto;
     }
     .modal-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -731,7 +731,7 @@
       <div class="wall-cell">
         <div class="wall-num">WALL 02 · REGRESSIVE PROMPT LOOPS</div>
         <h3>Fixing Bug A silently breaks Features B &amp; C</h3>
-        <p>Once an AI-generated repo crosses ~35 files, the model patches symptoms with permissive shortcuts (`USING (true)`, `NEXT_PUBLIC_` secrets, disabled typechecks) and burns credits going in circles.</p>
+        <p>Once an AI-generated repo crosses ~35 files, the model patches symptoms with permissive shortcuts (<code>USING (true)</code>, <code>NEXT_PUBLIC_</code> secrets, disabled typechecks) and burns credits going in circles.</p>
       </div>
       <div class="wall-cell">
         <div class="wall-num">WALL 03 · SELF-GRADING SECURITY</div>
@@ -756,9 +756,9 @@
     <section class="scanner-wrap">
       <div class="scanner-input-pane">
         <div class="preset-bar">
-          <button class="preset-btn active" data-preset="supabase">Preset 1: Lovable Supabase SQL + Client</button>
-          <button class="preset-btn" data-preset="stripe">Preset 2: Broken Stripe Checkout + Webhook</button>
-          <button class="preset-btn" data-preset="clean">Preset 3: Hardened Code</button>
+          <button class="preset-btn active" data-preset="supabase">01: Broken Supabase</button>
+          <button class="preset-btn" data-preset="stripe">02: Broken Stripe</button>
+          <button class="preset-btn" data-preset="clean">03: Hardened Code</button>
         </div>
         <textarea class="code-input" id="scanner-input" spellcheck="false"></textarea>
         <div class="scanner-privacy">
@@ -987,9 +987,14 @@
     </div>
   </div>
 
-  <script src="./config.js"></script>
   <script>
-    const cfg = window.SHIPLASTMILE_CONFIG || {};
+    // Replace empty strings with live Stripe Payment Links & Cal.com URL when ready.
+    const cfg = {
+      stripeUnstickUrl: "",
+      stripeAuditUrl: "",
+      calBookingUrl: "",
+      githubRepoUrl: "https://github.com/Dhruv-Bhatnagar3/shiplastmile",
+    };
     if (cfg.githubRepoUrl) {
       document.getElementById("github-link").href = cfg.githubRepoUrl;
       document.getElementById("modal-gh").href = cfg.githubRepoUrl + "/issues/new";
