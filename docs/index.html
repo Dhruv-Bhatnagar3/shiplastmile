@@ -3,555 +3,1198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShipLastMile — Fixed-Price Production Finishing for AI-Built Apps</title>
-  <meta name="description" content="Stuck on the last 10% of your Lovable, Bolt, Replit, or Base44 app? Fixed-price bug rescues, 25-point security audits, and 5-day production launches." />
+  <title>Dhruv Bhatnagar — Production Hardening for AI-Built Software</title>
+  <meta name="description" content="Fixed-price security audits, Supabase RLS, Stripe live webhooks, and production hardening for apps started in Lovable, Bolt, Replit, and Claude Code." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #121620;
-      --surface-2: #181e2c;
-      --border: #252e42;
-      --text: #f3f5f9;
-      --muted: #9aa5bc;
-      --accent: #4ade80;
-      --accent-dim: rgba(74, 222, 128, 0.12);
-      --danger: #f87171;
-      --danger-dim: rgba(248, 113, 113, 0.12);
-      --radius: 12px;
-      --max: 1080px;
+      --paper: #f4f1ea;
+      --paper-2: #ece8de;
+      --surface: #faf8f4;
+      --ink: #151412;
+      --ink-2: #3b3934;
+      --muted: #6c6960;
+      --rule: #d5d0c3;
+      --rule-strong: #151412;
+      --signal: #c6361b;
+      --signal-soft: rgba(198, 54, 27, 0.08);
+      --pass: #19613a;
+      --pass-soft: rgba(25, 97, 58, 0.09);
+      --warn: #9a5b0c;
+      --max: 1180px;
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15.5px;
+      line-height: 1.58;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    button { font-family: inherit; cursor: pointer; }
+    code, pre { font-family: var(--mono); }
 
-    /* Nav */
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 13, 18, 0.88);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    /* Architectural frame */
+    .frame {
+      max-width: var(--max);
+      margin: 0 auto;
+      border-left: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      background: var(--paper);
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; box-shadow: 0 0 12px var(--accent); }
-    .nav-links { display: flex; gap: 20px; align-items: center; font-size: 0.92rem; color: var(--muted); }
-    .nav-links a:hover { color: var(--text); }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 20px; border-radius: 9px; font-weight: 600; font-size: 0.95rem;
-      transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
-      cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--text);
+    /* Top Masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      border-bottom: 1px solid var(--rule-strong);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(244, 241, 234, 0.94);
+      backdrop-filter: blur(8px);
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--accent); color: #07130b; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .btn-secondary:hover { border-color: #3f4e6d; }
-    .btn-sm { padding: 8px 14px; font-size: 0.86rem; }
+    .mast-brand {
+      padding: 16px 24px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mast-brand span.sep { color: var(--muted); font-weight: 400; }
+    .mast-nav {
+      display: flex;
+      border-left: 1px solid var(--rule);
+      height: 100%;
+    }
+    .mast-nav a {
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      border-right: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+    }
+    .mast-nav a:hover { background: var(--paper-2); color: var(--ink); }
+    .mast-cta {
+      padding: 16px 22px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: none;
+      height: 100%;
+    }
+    .mast-cta:hover { background: var(--signal); }
 
-    /* Hero */
-    .hero { padding: 76px 0 54px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--accent-dim); color: var(--accent);
-      border: 1px solid rgba(74, 222, 128, 0.28);
-      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-      margin-bottom: 20px;
+    /* Metadata ticker strip */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .meta-strip div {
+      padding: 10px 24px;
+      border-right: 1px solid var(--rule);
+    }
+    .meta-strip div:last-child { border-right: none; }
+    .meta-strip strong { color: var(--ink); font-weight: 600; }
+    .meta-strip .live-mark { color: var(--signal); }
+
+    /* Asymmetric Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .hero-left {
+      padding: 58px 40px 54px 32px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--signal);
+      margin-bottom: 18px;
+      font-weight: 600;
     }
     h1 {
-      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
-      line-height: 1.08; letter-spacing: -0.03em; max-width: 840px; margin-bottom: 18px;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.8rem, 5.2vw, 4.35rem);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 24px;
     }
-    .sub { color: var(--muted); font-size: 1.1rem; max-width: 680px; margin-bottom: 28px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .stack-bar {
-      margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
-      color: var(--muted); font-size: 0.85rem;
+    h1 em { font-style: italic; color: var(--signal); }
+    .hero-copy {
+      font-size: 1.03rem;
+      color: var(--ink-2);
+      max-width: 560px;
+      margin-bottom: 30px;
     }
-    .tag {
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 6px; color: #d5deee; font-family: ui-monospace, monospace; font-size: 0.8rem;
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .btn-ink { background: var(--ink); color: var(--paper); }
+    .btn-ink:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
+    .btn-ghost:hover { background: var(--ink); color: var(--paper); }
+
+    .hero-footnote {
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
-    /* Sections */
-    section { padding: 60px 0; border-top: 1px solid var(--border); }
-    .eyebrow { color: var(--accent); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
-    h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -0.025em; margin-bottom: 12px; }
-    .lead { color: var(--muted); max-width: 680px; margin-bottom: 28px; }
+    /* Right Hero: Printed Inspection Dossier */
+    .hero-right {
+      background: var(--surface);
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dossier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule-strong);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stamp {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border: 1px solid currentColor;
+      letter-spacing: 0.06em;
+    }
+    .stamp-fail { color: var(--signal); background: var(--signal-soft); }
+    .stamp-pass { color: var(--pass); background: var(--pass-soft); }
 
-    /* Grids & Cards */
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 24px;
-      display: flex; flex-direction: column; justify-content: space-between;
+    .dossier-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule);
     }
-    .card.featured {
-      border-color: rgba(74, 222, 128, 0.55);
-      background: linear-gradient(180deg, rgba(74, 222, 128, 0.07), var(--surface) 45%);
+    .dossier-toggle button {
+      padding: 10px 12px;
+      border: none;
+      background: var(--paper-2);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-right: 1px solid var(--rule);
     }
-    .card h3 { font-size: 1.14rem; margin-bottom: 8px; letter-spacing: -0.015em; }
-    .card p { color: var(--muted); font-size: 0.94rem; }
-    .price { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin: 14px 0 4px; }
-    .price span { font-size: 0.92rem; color: var(--muted); font-weight: 500; }
-    .list { list-style: none; margin: 16px 0 22px; display: flex; flex-direction: column; gap: 9px; font-size: 0.92rem; color: #d6deed; }
-    .list li::before { content: "✓ "; color: var(--accent); font-weight: 700; margin-right: 4px; }
-    .pain-badge {
-      display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
-      color: var(--danger); background: var(--danger-dim);
-      padding: 3px 8px; border-radius: 5px; margin-bottom: 10px;
-    }
-    .good-badge {
-      display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
-      color: var(--accent); background: var(--accent-dim);
-      padding: 3px 8px; border-radius: 5px; margin-bottom: 10px;
+    .dossier-toggle button:last-child { border-right: none; }
+    .dossier-toggle button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--ink);
     }
 
-    /* Interactive Case Studies */
-    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .tab-btn {
-      padding: 10px 16px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    .dossier-body {
+      padding: 16px 0;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      line-height: 1.65;
     }
-    .tab-btn.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(74, 222, 128, 0.45); }
-    .case-panel { display: none; }
-    .case-panel.active { display: block; }
-    .code-box {
-      background: #080a0f; border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; color: #dbe4f5;
+    .dossier-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--rule);
+    }
+    .dossier-row:last-child { border-bottom: none; }
+    .sev-crit { color: var(--signal); font-weight: 600; }
+    .sev-ok { color: var(--pass); font-weight: 600; }
+    .dossier-file { color: var(--muted); display: block; font-size: 0.71rem; }
+
+    .dossier-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sec-index {
+      padding: 26px 24px;
+      border-right: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .sec-index span { display: block; color: var(--ink); font-weight: 600; margin-top: 4px; }
+    .sec-title-wrap { padding: 26px 32px; }
+    h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.95rem, 3.2vw, 2.65rem);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+    .sec-lead { color: var(--ink-2); max-width: 660px; font-size: 0.96rem; }
+
+    /* Section 01: Why Prompting Stops Working (4-row dense architectural list) */
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .wall-cell {
+      padding: 28px 32px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .wall-cell:nth-child(2n) { border-right: none; }
+    .wall-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .wall-num {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--signal);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .wall-cell h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .wall-cell p { font-size: 0.92rem; color: var(--ink-2); }
+
+    /* Section 02: LIVE IN-BROWSER SANDBOX SCANNER */
+    .scanner-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .scanner-input-pane {
+      padding: 26px 28px;
+      border-right: 1px solid var(--rule);
+      background: var(--surface);
+    }
+    .scanner-output-pane {
+      padding: 26px 28px;
+      background: #171614;
+      color: #ebe7dc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .preset-btn:hover, .preset-btn.active { background: var(--ink); color: var(--paper); }
+    .code-input {
+      width: 100%;
+      height: 270px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      padding: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule-strong);
+      resize: vertical;
+    }
+    .scanner-privacy {
       margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
     }
-    .code-box.bad { border-color: rgba(248, 113, 113, 0.4); }
-    .code-box.good { border-color: rgba(74, 222, 128, 0.4); }
-    .scan-bar {
-      margin-top: 16px; padding: 14px 18px; border-radius: 10px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      font-size: 0.88rem;
+    .scan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #302e29;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      margin-bottom: 14px;
     }
+    .scan-results {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.6;
+      flex: 1;
+    }
+    .scan-item {
+      padding: 9px 0;
+      border-bottom: 1px dashed #302e29;
+    }
+    .scan-item:last-child { border-bottom: none; }
+    .tag-crit { color: #ff6b4a; font-weight: 600; }
+    .tag-high { color: #f5b942; font-weight: 600; }
+    .tag-pass { color: #5bd68a; font-weight: 600; }
+    .scan-fix { color: #a7a296; display: block; margin-top: 3px; font-size: 0.72rem; }
 
-    /* Checklist preview */
-    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .check-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-    .check-col h4 { font-size: 0.92rem; color: var(--accent); margin-bottom: 10px; }
-    .check-col ul { list-style: none; font-size: 0.87rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
-    .step-num { font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--accent); margin-bottom: 6px; }
-
-    /* FAQ */
-    details {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 16px 20px; margin-bottom: 10px;
+    /* Section 03: Before/After Diff Ledger */
+    .case-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper-2);
     }
-    summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-    summary::after { content: "+"; color: var(--accent); font-size: 1.2rem; }
-    details[open] summary::after { content: "−"; }
-    details p { margin-top: 10px; color: var(--muted); font-size: 0.93rem; }
+    .case-tabs button {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-right: 1px solid var(--rule);
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-align: left;
+    }
+    .case-tabs button:last-child { border-right: none; }
+    .case-tabs button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--signal);
+    }
+    .diff-panel { display: none; border-bottom: 1px solid var(--rule-strong); }
+    .diff-panel.active { display: grid; grid-template-columns: 1fr 1fr; }
+    .diff-col { padding: 24px 28px; }
+    .diff-col:first-child { border-right: 1px solid var(--rule); background: var(--paper); }
+    .diff-col:last-child { background: var(--surface); }
+    .diff-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .diff-pre {
+      font-size: 0.76rem;
+      line-height: 1.62;
+      overflow-x: auto;
+      padding: 14px;
+      border: 1px solid var(--rule);
+      background: #171614;
+      color: #e6e2d8;
+    }
+    .d-del { color: #ff7b61; }
+    .d-add { color: #67db94; }
+    .d-mut { color: #8c877c; }
+    .diff-meta {
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .diff-meta a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Section 04: Engineering Rate Sheet (Dense Table, Zero SaaS Cards) */
+    .rate-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .rate-table th, .rate-table td {
+      text-align: left;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+    .rate-table th {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      background: var(--paper-2);
+    }
+    .rate-table tr:last-child td { border-bottom: none; }
+    .rate-table tbody tr:hover { background: var(--surface); }
+    .code-id { font-family: var(--mono); font-size: 0.75rem; color: var(--signal); font-weight: 600; }
+    .rate-name { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+    .rate-desc { font-size: 0.88rem; color: var(--ink-2); max-width: 440px; }
+    .rate-price { font-family: var(--mono); font-size: 1.15rem; font-weight: 600; white-space: nowrap; }
+    .rate-sub { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; margin-top: 3px; }
+
+    /* Section 05: Honest Qualification ("Don't Hire Me If...") */
+    .qual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .qual-col { padding: 30px 32px; }
+    .qual-col:first-child { border-right: 1px solid var(--rule); background: var(--surface); }
+    .qual-col h3 {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 14px;
+    }
+    .qual-list { list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 0.92rem; color: var(--ink-2); }
+    .qual-list li { padding-left: 18px; position: relative; }
+    .qual-list.no li::before { content: "×"; position: absolute; left: 0; color: var(--signal); font-family: var(--mono); font-weight: 600; }
+    .qual-list.yes li::before { content: "→"; position: absolute; left: 0; color: var(--pass); font-family: var(--mono); font-weight: 600; }
+
+    /* Footer */
+    footer {
+      padding: 28px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    footer a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(4, 6, 10, 0.78);
+      position: fixed; inset: 0; background: rgba(21, 20, 18, 0.72);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 560px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto;
+      background: var(--paper); border: 1px solid var(--ink);
+      max-width: 560px; width: 100%; padding: 26px; max-height: 90vh; overflow-y: auto;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--rule); margin-bottom: 16px;
+    }
+    .modal-head h3 { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; }
+    .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--ink); }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-family: var(--mono); font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 5px;
+    }
     .field input, .field select, .field textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; font-family: inherit;
+      width: 100%; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--rule-strong); padding: 10px 12px; font-size: 0.9rem; font-family: var(--sans);
     }
     .brief-out {
-      margin-top: 14px; background: #080a0f; border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 8px; padding: 12px; font-size: 0.82rem; white-space: pre-wrap; display: none;
+      margin-top: 14px; background: #171614; color: #ebe7dc;
+      padding: 14px; font-size: 0.76rem; white-space: pre-wrap; display: none;
     }
 
-    footer {
-      border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 0.86rem;
-    }
-    @media (max-width: 640px) {
-      .nav-links a.hide-sm { display: none; }
-      .hero { padding: 52px 0 38px; }
+    @media (max-width: 900px) {
+      .hero, .scanner-wrap, .diff-panel.active, .qual-grid, .wall-grid, .sec-head { grid-template-columns: 1fr; }
+      .hero-left, .scanner-input-pane, .diff-col:first-child, .qual-col:first-child, .sec-index, .wall-cell {
+        border-right: none; border-bottom: 1px solid var(--rule);
+      }
+      .meta-strip { grid-template-columns: 1fr 1fr; }
+      .mast-nav { display: none; }
+      .rate-table th:nth-child(1), .rate-table td:nth-child(1) { display: none; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand"><span class="dot"></span> <span id="brand-text">ShipLastMile</span></a>
-      <div class="nav-links">
-        <a href="#cases" class="hide-sm">Before / After</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#audit" class="hide-sm">25-Point Audit</a>
-        <a href="#faq" class="hide-sm">FAQ</a>
-        <button class="btn btn-primary btn-sm" data-cta="cal">Start Triage</button>
+  <div class="frame">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <a href="#" class="mast-brand">
+        <span id="brand-text">DHRUV BHATNAGAR</span>
+        <span class="sep">/</span>
+        <span>PRODUCTION HARDENING</span>
+      </a>
+      <nav class="mast-nav">
+        <a href="#walls">01 Why AI Stalls</a>
+        <a href="#scanner">02 Live Scanner</a>
+        <a href="#cases">03 Diffs</a>
+        <a href="#rates">04 Rate Sheet</a>
+      </nav>
+      <button class="mast-cta" data-cta="cal">Book Triage →</button>
+    </header>
+
+    <!-- METADATA STRIP -->
+    <div class="meta-strip">
+      <div>Practice: <strong>Independent Engineer</strong></div>
+      <div>Stack: <strong>Supabase · Stripe · Vercel</strong></div>
+      <div>Workflow: <strong>Isolated PR + DB Snapshot</strong></div>
+      <div>Status: <strong class="live-mark">● Open for Dec Audits</strong></div>
+    </div>
+
+    <!-- ASYMMETRIC SPLIT HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <div>
+          <div class="kicker">For Lovable, Bolt, Replit &amp; Claude Code Founders</div>
+          <h1>When prompting harder <em>stops working.</em></h1>
+          <p class="hero-copy">
+            AI builders get you to a demo in an afternoon. They cannot log into your Stripe Dashboard, write strict Supabase Row-Level Security without breaking auth, configure production DNS &amp; SMTP, or tell you honestly whether User A can read User B's rows.
+          </p>
+          <p class="hero-copy" style="margin-top:-14px;">
+            I take stalled AI-built web apps across the production boundary—fixed scope, separate Git branch, verified end-to-end before anything touches live users.
+          </p>
+          <div class="hero-actions">
+            <a href="#scanner" class="btn btn-ink">Run Free Pre-Flight Scan ↓</a>
+            <button class="btn btn-ghost" data-cta="unstick">Fix 1 Blocker ($149 · 24h)</button>
+          </div>
+        </div>
+        <div class="hero-footnote">
+          <span>No agency handoffs</span>
+          <span>·</span>
+          <span>Your repos, your Stripe, your API keys</span>
+          <span>·</span>
+          <a id="github-link" href="https://github.com/Dhruv-Bhatnagar3/shiplastmile" target="_blank" rel="noopener" style="text-decoration:underline;">Inspect Scanner Source ↗</a>
+        </div>
+      </div>
+
+      <!-- RIGHT HERO: PRINTED INSPECTION DOSSIER -->
+      <aside class="hero-right">
+        <div>
+          <div class="dossier-head">
+            <span>INSPECTION DOSSIER · #041</span>
+            <span class="stamp stamp-fail" id="dossier-stamp">FAIL · 6 CRIT</span>
+          </div>
+          <div class="dossier-toggle">
+            <button class="active" data-dossier="before">Before (AI Output)</button>
+            <button data-dossier="after">After (PR Merged)</button>
+          </div>
+
+          <div class="dossier-body" id="dossier-before">
+            <div class="dossier-row">
+              <span class="sev-crit">CRIT-01</span>
+              <div>
+                <strong>Master DB key shipped to browser</strong>
+                <span class="dossier-file">src/lib/supabaseClient.ts:6 · NEXT_PUBLIC_SERVICE_ROLE_KEY</span>
+              </div>
+            </div>
+            <div class="dossier-row">
+              <span class="sev-crit">CRIT-02</span>
+              <div>
+                <strong>Cross-tenant invoice leak (No RLS)</strong>
+                <span class="dossier-file">migrations/001_init.sql:17 · public.client_invoices</span>
+              </div>
+            </div>
+            <div class="dossier-row">
+              <span class="sev-crit">CRIT-03</span>
+              <div>
+                <strong>Users can self-upgrade to is_admin=true</strong>
+                <span class="dossier-file">migrations/001_init.sql:14 · USING (true) WITH CHECK (true)</span>
+              </div>
+            </div>
+            <div class="dossier-row">
+              <span class="sev-crit">CRIT-04</span>
+              <div>
+                <strong>Unsigned Stripe webhook + $1 price edit</strong>
+                <span class="dossier-file">app/api/webhooks/stripe/route.ts · req.json() bypass</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dossier-body" id="dossier-after" style="display:none;">
+            <div class="dossier-row">
+              <span class="sev-ok">PASS-01</span>
+              <div>
+                <strong>Client strictly uses anon key; secret rotated</strong>
+                <span class="dossier-file">Server admin routes isolated to SUPABASE_SERVICE_ROLE_KEY</span>
+              </div>
+            </div>
+            <div class="dossier-row">
+              <span class="sev-ok">PASS-02</span>
+              <div>
+                <strong>RLS enforced on every public table</strong>
+                <span class="dossier-file">Cross-tenant query test: Account A → Account B returns 0 rows</span>
+              </div>
+            </div>
+            <div class="dossier-row">
+              <span class="sev-ok">PASS-03</span>
+              <div>
+                <strong>Postgres trigger blocks privilege escalation</strong>
+                <span class="dossier-file">Client edits to plan / is_admin rejected at DB layer</span>
+              </div>
+            </div>
+            <div class="dossier-row">
+              <span class="sev-ok">PASS-04</span>
+              <div>
+                <strong>Raw-body HMAC + Postgres event.id dedupe</strong>
+                <span class="dossier-file">Forged webhooks return 400; Stripe retries never double-credit</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-foot">
+          <span>TURNAROUND: 4.5 HRS</span>
+          <span>VERIFIED ON BRANCH: audit/prod-ready</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECTION 01: WHY PROMPTING HARDER DOESN'T SOLVE THIS -->
+    <div id="walls" class="sec-head">
+      <div class="sec-index">Section 01 <span>The Production Wall</span></div>
+      <div class="sec-title-wrap">
+        <h2>Four things an AI chat window cannot fix for you</h2>
+        <p class="sec-lead">If a bug is purely visual or a simple component tweak, keep prompting. Founders hire me when they hit one of four structural walls.</p>
       </div>
     </div>
-  </header>
+    <section class="wall-grid">
+      <div class="wall-cell">
+        <div class="wall-num">WALL 01 · EXTERNAL PLUMBING</div>
+        <h3>Systems that live outside your codebase</h3>
+        <p>Live Stripe webhook secrets vs. test mode, Supabase Edge Function JWT rejections (401), OAuth redirect mismatches on custom domains, and SPF/DKIM transactional email delivery. Your AI builder can't log into those dashboards and verify them end-to-end.</p>
+      </div>
+      <div class="wall-cell">
+        <div class="wall-num">WALL 02 · REGRESSIVE PROMPT LOOPS</div>
+        <h3>Fixing Bug A silently breaks Features B &amp; C</h3>
+        <p>Once an AI-generated repo crosses ~35 files, the model patches symptoms with permissive shortcuts (`USING (true)`, `NEXT_PUBLIC_` secrets, disabled typechecks) and burns credits going in circles.</p>
+      </div>
+      <div class="wall-cell">
+        <div class="wall-num">WALL 03 · SELF-GRADING SECURITY</div>
+        <h3>You cannot ask the author of the bugs if the app is safe</h3>
+        <p>Before taking real credit cards or onboarding a B2B pilot client, you need deterministic proof—not reassurance from the same LLM that left your database tables readable via the public anon key.</p>
+      </div>
+      <div class="wall-cell">
+        <div class="wall-num">WALL 04 · ZERO OBSERVABILITY</div>
+        <h3>Flying blind when a real user hits an error</h3>
+        <p>Vibe-coded MVPs rarely ship with Sentry error tracing, webhook event logs, or automated DB backups. When a paying customer says "it broke," you have no stack trace to even paste back into AI.</p>
+      </div>
+    </section>
 
-  <main>
-    <section class="hero" style="border-top:none;">
-      <div class="container">
-        <div class="pill">Fixed-Price · Branch-Safe · No Retainer Required</div>
-        <h1>You built 90% of your app with AI. We finish the last 10% so it actually ships.</h1>
-        <p class="sub">
-          Stop burning prompts in infinite fix loops. We rescue stalled Lovable, Bolt, Replit, and Base44 apps—locking down Supabase RLS, fixing broken Stripe webhooks &amp; auth, and getting you cleanly deployed to production.
-        </p>
-        <div class="cta-row">
-          <button class="btn btn-primary" data-cta="unstick">Fix 1 Blocker in 24h — $149</button>
-          <a href="#cases" class="btn btn-secondary">See Real Before / After Fixes</a>
-          <a id="github-link" href="https://github.com/Dhruv-Bhatnagar3/shiplastmile" target="_blank" rel="noopener" class="btn btn-secondary">Open-Source Scanner ↗</a>
+    <!-- SECTION 02: INTERACTIVE IN-BROWSER PRE-FLIGHT SCANNER -->
+    <div id="scanner" class="sec-head">
+      <div class="sec-index">Section 02 <span>Live Proof</span></div>
+      <div class="sec-title-wrap">
+        <h2>Test your own SQL or API route right now</h2>
+        <p class="sec-lead">Runs 100% locally inside your browser—nothing is uploaded or logged. Paste a Supabase migration or Stripe route, or load one of the two real failure presets below.</p>
+      </div>
+    </div>
+    <section class="scanner-wrap">
+      <div class="scanner-input-pane">
+        <div class="preset-bar">
+          <button class="preset-btn active" data-preset="supabase">Preset 1: Lovable Supabase SQL + Client</button>
+          <button class="preset-btn" data-preset="stripe">Preset 2: Broken Stripe Checkout + Webhook</button>
+          <button class="preset-btn" data-preset="clean">Preset 3: Hardened Code</button>
         </div>
-        <div class="stack-bar">
-          <span>Focused stack:</span>
-          <span class="tag">Lovable</span>
-          <span class="tag">Bolt</span>
-          <span class="tag">Replit</span>
-          <span class="tag">Base44</span>
-          <span class="tag">Supabase</span>
-          <span class="tag">Stripe</span>
-          <span class="tag">Vercel / Netlify</span>
-          <span class="tag">n8n / Claude Code</span>
+        <textarea class="code-input" id="scanner-input" spellcheck="false"></textarea>
+        <div class="scanner-privacy">
+          Client-side JS inspection only · Zero network calls · Full CLI scanner open-source on GitHub
+        </div>
+      </div>
+
+      <div class="scanner-output-pane">
+        <div>
+          <div class="scan-header">
+            <span>PRE-FLIGHT DIAGNOSTIC OUTPUT</span>
+            <span id="scan-status" class="tag-crit">FAIL</span>
+          </div>
+          <div class="scan-results" id="scan-results"></div>
+        </div>
+        <div style="padding-top:14px; border-top:1px solid #302e29; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-family:var(--mono); font-size:0.72rem; color:#a7a296;">Want the full 25-point repo + live dashboard check?</span>
+          <button class="btn" style="border-color:#ebe7dc; color:#ebe7dc; padding:8px 14px;" data-cta="audit">Book $349 Audit →</button>
         </div>
       </div>
     </section>
 
-    <section id="cases">
-      <div class="container">
-        <div class="eyebrow">Proof, Not Promises</div>
-        <h2>Real AI-builder failures we catch &amp; fix before launch</h2>
-        <p class="lead">Every engagement starts with our automated pre-flight scanner + manual verification on an isolated git branch.</p>
+    <!-- SECTION 03: VERIFIED BEFORE / AFTER DIFFS -->
+    <div id="cases" class="sec-head">
+      <div class="sec-index">Section 03 <span>Verified Diffs</span></div>
+      <div class="sec-title-wrap">
+        <h2>Actual before-and-after code remediations</h2>
+        <p class="sec-lead">Every claim is backed by inspectable broken-to-fixed repositories and exact static pre-flight outputs.</p>
+      </div>
+    </div>
+    <div class="case-tabs">
+      <button class="active" data-case="c1">Case 01 — Supabase RLS &amp; Exposed Master Key (8 → 0 Issues)</button>
+      <button data-case="c2">Case 02 — Stripe Price Tampering &amp; Unsigned Webhook (8 → 0 Issues)</button>
+    </div>
 
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="case1">Case 1: Supabase RLS &amp; Exposed Key (8 → 0 Issues)</button>
-          <button class="tab-btn" data-tab="case2">Case 2: Stripe Webhook &amp; Price Tampering (8 → 0 Issues)</button>
+    <section class="diff-panel active" id="c1">
+      <div class="diff-col">
+        <div class="diff-label">
+          <span style="color:var(--signal); font-weight:600;">BEFORE · 6 CRITICAL, 1 HIGH, 1 LOW</span>
+          <span>broken/supabaseClient.ts + 001_init.sql</span>
         </div>
+        <pre class="diff-pre"><span class="d-mut">// Browser bundle leaks master key to every visitor</span>
+<span class="d-del">- const key = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!;</span>
+<span class="d-del">- export const supabase = createClient(url, key);</span>
 
-        <div class="case-panel active" id="case1">
-          <div class="grid-2">
-            <div class="card">
-              <div>
-                <span class="pain-badge">Before · 6 Critical, 1 High, 1 Low</span>
-                <h3>Master key in browser + open tables</h3>
-                <p>AI prefixed <code>service_role</code> with <code>NEXT_PUBLIC_</code>, left <code>client_invoices</code> without RLS, and used <code>USING (true)</code> on <code>profiles</code>.</p>
-                <pre class="code-box bad">// src/lib/supabaseClient.ts (BROKEN)
-const key = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!;
-export const supabase = createClient(url, key);
-
--- supabase/migrations/001_init.sql
-CREATE POLICY "Allow all" ON public.profiles
-  FOR ALL USING (true) WITH CHECK (true);
--- client_invoices: NO RLS ENABLED</pre>
-              </div>
-            </div>
-            <div class="card">
-              <div>
-                <span class="good-badge">After · 0 Issues Passing Pre-Flight</span>
-                <h3>Strict RLS + role-escalation trigger + JWT auth</h3>
-                <p>Browser strictly uses <code>anon</code> key; every table enforces <code>auth.uid() = user_id</code>; Postgres trigger blocks users self-upgrading <code>plan</code> or <code>is_admin</code>.</p>
-                <pre class="code-box good">// src/lib/supabaseClient.ts (FIXED)
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-export const supabase = createClient(url, key);
-
--- supabase/migrations/001_init.sql
-ALTER TABLE public.client_invoices ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "invoices_select_own" ON public.client_invoices
-  FOR SELECT USING (auth.uid() = user_id);</pre>
-              </div>
-            </div>
-          </div>
-          <div class="scan-bar">
-            <span><code>node audit/audit-runner.mjs</code> verified: <strong>8 issues → 0 issues</strong> · Cross-tenant query returns 0 rows.</span>
-            <a href="https://github.com/Dhruv-Bhatnagar3/shiplastmile/tree/main/portfolio/case-1-supabase-security" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Inspect Full Diff on GitHub ↗</a>
-          </div>
+<span class="d-mut">-- Any signed-in user can set is_admin = true or read all invoices</span>
+<span class="d-del">- CREATE POLICY "Allow all" ON public.profiles</span>
+<span class="d-del">-   FOR ALL USING (true) WITH CHECK (true);</span>
+<span class="d-del">- CREATE TABLE public.client_invoices (...); -- NO RLS!</span></pre>
+      </div>
+      <div class="diff-col">
+        <div class="diff-label">
+          <span style="color:var(--pass); font-weight:600;">AFTER · 0 ISSUES PASSING PRE-FLIGHT</span>
+          <span>fixed/supabaseClient.ts + 001_init.sql</span>
         </div>
-
-        <div class="case-panel" id="case2">
-          <div class="grid-2">
-            <div class="card">
-              <div>
-                <span class="pain-badge">Before · 3 Critical, 2 High, 2 Medium, 1 Low</span>
-                <h3>$1 price tampering + unsigned webhooks</h3>
-                <p>Checkout trusted <code>body.amount</code> from the browser, redirected to <code>localhost:3000</code>, and accepted unsigned webhook POSTs with zero deduplication.</p>
-                <pre class="code-box bad">// app/api/checkout/route.ts (BROKEN)
-unit_amount: body.amount, // browser controls price!
-success_url: "http://localhost:3000/dashboard",
-
-// app/api/webhooks/stripe/route.ts (BROKEN)
-const event = await req.json(); // no signature check!
-await supabase.rpc("add_user_credits", ...);</pre>
-              </div>
-            </div>
-            <div class="card">
-              <div>
-                <span class="good-badge">After · 0 Issues Passing Pre-Flight</span>
-                <h3>Server price whitelist + raw-body HMAC + idempotency</h3>
-                <p>Validated <code>planId</code> maps to server Stripe Price IDs; webhook verifies raw body via <code>constructEvent()</code> and deduplicates <code>event.id</code> in Postgres.</p>
-                <pre class="code-box good">// app/api/webhooks/stripe/route.ts (FIXED)
-const rawBody = await req.text();
-const event = stripe.webhooks.constructEvent(rawBody, sig, secret);
-
-const { error } = await supabase
-  .from("stripe_events").insert({ id: event.id, type: event.type });
-if (error?.code === "23505") return NextResponse.json({ duplicate: true });</pre>
-              </div>
-            </div>
-          </div>
-          <div class="scan-bar">
-            <span><code>node audit/audit-runner.mjs</code> verified: <strong>8 issues → 0 issues</strong> · Unsigned &amp; duplicate webhooks safely blocked.</span>
-            <a href="https://github.com/Dhruv-Bhatnagar3/shiplastmile/tree/main/portfolio/case-2-stripe-deploy" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Inspect Full Diff on GitHub ↗</a>
-          </div>
+        <pre class="diff-pre"><span class="d-mut">// Client uses strictly public anon key; exposed key rotated</span>
+<span class="d-add">+ const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;</span>
+<span class="d-add">+ ALTER TABLE public.client_invoices ENABLE ROW LEVEL SECURITY;</span>
+<span class="d-add">+ CREATE POLICY "invoices_select_own" ON public.client_invoices</span>
+<span class="d-add">+   FOR SELECT USING (auth.uid() = user_id);</span>
+<span class="d-add">+ CREATE TRIGGER trg_protect_profile_privileges ...</span></pre>
+        <div class="diff-meta">
+          <span>Cross-tenant fetch verified: 0 leaked rows</span>
+          <a href="https://github.com/Dhruv-Bhatnagar3/shiplastmile/tree/main/portfolio/case-1-supabase-security" target="_blank" rel="noopener">View Full Diff on GitHub ↗</a>
         </div>
       </div>
     </section>
 
-    <section id="pricing">
-      <div class="container">
-        <div class="eyebrow">Transparent Fixed Pricing</div>
-        <h2>Start small. Only scale if you need it.</h2>
-        <p class="lead">Every job runs on a separate git branch with a database snapshot first—never cowboy-edited on your live app.</p>
-
-        <div class="grid-3">
-          <div class="card">
-            <div>
-              <h3>Unstick</h3>
-              <p>One stubborn bug, deploy error, or broken integration fixed fast.</p>
-              <div class="price">$149 <span>flat</span></div>
-              <ul class="list">
-                <li>1 specific blocker resolved in 24 hours</li>
-                <li>Fixed cleanly on a PR branch</li>
-                <li>Short Loom walkthrough of the root cause</li>
-                <li><strong>Fixed or free</strong> — $0 if we can't solve it</li>
-              </ul>
-            </div>
-            <button class="btn btn-secondary" data-cta="unstick">Book $149 Unstick</button>
-          </div>
-
-          <div class="card featured">
-            <div>
-              <div class="pill" style="margin-bottom:10px;">Most Popular First Step</div>
-              <h3>Launch-Ready Audit</h3>
-              <p>Find every security &amp; billing landmine before real customers sign up.</p>
-              <div class="price">$349 <span>flat</span></div>
-              <ul class="list">
-                <li>Full 25-point security &amp; prod checklist</li>
-                <li>Critical fixes included (keys + RLS, 3-hr cap)</li>
-                <li>Prioritized plain-English report + Loom</li>
-                <li>100% credited if you book a Launch Sprint within 7 days</li>
-              </ul>
-            </div>
-            <button class="btn btn-primary" data-cta="audit">Book $349 Audit</button>
-          </div>
-
-          <div class="card">
-            <div>
-              <h3>Launch-Ready Sprint</h3>
-              <p>Take your half-working prototype to a clean production launch in 5 days.</p>
-              <div class="price">$1,500 <span>typical ($950–$2,500)</span></div>
-              <ul class="list">
-                <li>Auth, Supabase RLS &amp; role-escalation locks</li>
-                <li>Stripe webhooks, idempotency &amp; Customer Portal</li>
-                <li>Production deploy, custom domain &amp; SMTP email</li>
-                <li>Error monitoring (Sentry), backups &amp; handoff video</li>
-              </ul>
-            </div>
-            <button class="btn btn-secondary" data-cta="cal" data-offer="Launch-Ready Sprint ($950–$2,500)">Scope Your Sprint</button>
-          </div>
+    <section class="diff-panel" id="c2">
+      <div class="diff-col">
+        <div class="diff-label">
+          <span style="color:var(--signal); font-weight:600;">BEFORE · 3 CRITICAL, 2 HIGH, 2 MED, 1 LOW</span>
+          <span>broken/api/checkout + webhooks/stripe</span>
         </div>
+        <pre class="diff-pre"><span class="d-mut">// Client browser controls checkout price &amp; redirects to localhost</span>
+<span class="d-del">- unit_amount: body.amount,</span>
+<span class="d-del">- success_url: "http://localhost:3000/dashboard?paid=true",</span>
 
-        <div class="card" style="margin-top:18px; flex-direction:row; flex-wrap:wrap; align-items:center; gap:18px;">
-          <div style="flex:1; min-width:260px;">
-            <h3>Optional Monthly Care Plan — $299/mo</h3>
-            <p>Post-launch monitoring, dependency updates, up to 3 small fixes/month, and 24-hour response time. Cancel anytime.</p>
-          </div>
-          <button class="btn btn-secondary" data-cta="cal" data-offer="Monthly Care Plan ($299/mo)">Ask About Care Plan</button>
+<span class="d-mut">// Forged POST grants free Pro; Stripe retries double-credit</span>
+<span class="d-del">- const event = await req.json(); // no signature check!</span>
+<span class="d-del">- await supabase.rpc("add_user_credits", { p_amount: 100 });</span></pre>
+      </div>
+      <div class="diff-col">
+        <div class="diff-label">
+          <span style="color:var(--pass); font-weight:600;">AFTER · 0 ISSUES PASSING PRE-FLIGHT</span>
+          <span>fixed/api/checkout + webhooks/stripe</span>
+        </div>
+        <pre class="diff-pre"><span class="d-mut">// Server price whitelist + raw-body HMAC + Postgres dedupe</span>
+<span class="d-add">+ const priceId = PLAN_PRICE_IDS[planId];</span>
+<span class="d-add">+ const rawBody = await req.text();</span>
+<span class="d-add">+ const event = stripe.webhooks.constructEvent(rawBody, sig, sec);</span>
+<span class="d-add">+ const { error } = await supabase.from("stripe_events")</span>
+<span class="d-add">+   .insert({ id: event.id, type: event.type }); // unique PK</span></pre>
+        <div class="diff-meta">
+          <span>Forged webhook → 400 · Duplicate retry → ignored safely</span>
+          <a href="https://github.com/Dhruv-Bhatnagar3/shiplastmile/tree/main/portfolio/case-2-stripe-deploy" target="_blank" rel="noopener">View Full Diff on GitHub ↗</a>
         </div>
       </div>
     </section>
 
-    <section id="audit">
-      <div class="container">
-        <div class="eyebrow">What We Actually Check</div>
-        <h2>Inside our 25-point launch checklist</h2>
-        <p class="lead">Automated static scanning + manual code &amp; live-flow verification across five failure zones.</p>
-        <div class="check-grid">
-          <div class="check-col">
-            <h4>1. Secrets &amp; Env</h4>
-            <ul>
-              <li>• Client bundle key leaks</li>
-              <li>• .env git history hygiene</li>
-              <li>• Server-proxied AI calls</li>
-              <li>• Dev/Prod URL parity</li>
-            </ul>
-          </div>
-          <div class="check-col">
-            <h4>2. Supabase &amp; RLS</h4>
-            <ul>
-              <li>• RLS on every public table</li>
-              <li>• Cross-tenant policy tests</li>
-              <li>• Storage bucket locks</li>
-              <li>• Role/credits escalation block</li>
-            </ul>
-          </div>
-          <div class="check-col">
-            <h4>3. Auth &amp; Access</h4>
-            <ul>
-              <li>• Server JWT verification</li>
-              <li>• Prod OAuth redirect URLs</li>
-              <li>• Admin route enforcement</li>
-              <li>• Custom SMTP mail delivery</li>
-            </ul>
-          </div>
-          <div class="check-col">
-            <h4>4. Stripe &amp; Deploy</h4>
-            <ul>
-              <li>• Raw-body webhook signatures</li>
-              <li>• Server-side price lookup</li>
-              <li>• Duplicate webhook safety</li>
-              <li>• Sentry + smoke-test video</li>
-            </ul>
-          </div>
-        </div>
+    <!-- SECTION 04: RATE SHEET LEDGER -->
+    <div id="rates" class="sec-head">
+      <div class="sec-index">Section 04 <span>Rate Sheet</span></div>
+      <div class="sec-title-wrap">
+        <h2>Fixed scope. No open-ended hourly meters.</h2>
+        <p class="sec-lead">Every engagement is executed on a separate Git branch after confirming a database snapshot. Under $500 paid upfront; sprints 50/50.</p>
+      </div>
+    </div>
+    <table class="rate-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Engagement &amp; Deliverable</th>
+          <th>Turnaround</th>
+          <th>Fixed Fee</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="code-id">ENG-01</td>
+          <td>
+            <div class="rate-name">Unstick (Single Blocker)</div>
+            <div class="rate-desc">One stubborn auth bug, broken Stripe webhook, RLS permission error, or Vercel build failure resolved on a clean PR branch + Loom walkthrough. <strong>Fixed or free ($0 if unresolved).</strong></div>
+          </td>
+          <td style="font-family:var(--mono); font-size:0.82rem;">24 Hours</td>
+          <td class="rate-price">$149<span class="rate-sub">Flat fee</span></td>
+          <td><button class="btn btn-ghost" style="padding:9px 14px;" data-cta="unstick">Book ENG-01</button></td>
+        </tr>
+        <tr>
+          <td class="code-id">AUD-25</td>
+          <td>
+            <div class="rate-name">25-Point Launch-Ready Audit + Critical Fixes</div>
+            <div class="rate-desc">Full manual + automated review of Secrets, Supabase RLS, Auth, Stripe, and Deploy—plus direct patches for Critical security blockers (3-hour cap) and a written report. <strong>100% credited toward a Sprint within 7 days.</strong></div>
+          </td>
+          <td style="font-family:var(--mono); font-size:0.82rem;">48 Hours</td>
+          <td class="rate-price">$349<span class="rate-sub">Most common start</span></td>
+          <td><button class="btn btn-ink" style="padding:9px 14px;" data-cta="audit">Book AUD-25</button></td>
+        </tr>
+        <tr>
+          <td class="code-id">SPR-05</td>
+          <td>
+            <div class="rate-name">Launch-Ready Production Sprint</div>
+            <div class="rate-desc">Full hardening to live paying users: Supabase RLS &amp; cloud migration, verified Stripe subscriptions &amp; Customer Portal, custom domain + SMTP email, Sentry monitoring, backups, and recorded handoff walkthrough.</div>
+          </td>
+          <td style="font-family:var(--mono); font-size:0.82rem;">5 Work Days</td>
+          <td class="rate-price">$1,500<span class="rate-sub">Range $950–$2,500</span></td>
+          <td><button class="btn btn-ghost" style="padding:9px 14px;" data-cta="cal" data-offer="SPR-05 Launch Sprint">Scope Sprint</button></td>
+        </tr>
+        <tr>
+          <td class="code-id">OPS-01</td>
+          <td>
+            <div class="rate-name">Post-Launch Care Plan</div>
+            <div class="rate-desc">Ongoing Sentry error monitoring, dependency updates, up to 3 minor fixes per month, and 24-hour weekday response. Month-to-month, cancel anytime.</div>
+          </td>
+          <td style="font-family:var(--mono); font-size:0.82rem;">Monthly</td>
+          <td class="rate-price">$299<span class="rate-sub">Per month</span></td>
+          <td><button class="btn btn-ghost" style="padding:9px 14px;" data-cta="cal" data-offer="OPS-01 Care Plan">Inquire</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 05: ANTI-HYPE QUALIFICATION -->
+    <section class="qual-grid">
+      <div class="qual-col">
+        <h3 style="color:var(--signal);">Do NOT hire me if...</h3>
+        <ul class="qual-list no">
+          <li>You're still experimenting with UI screens and haven't validated whether anyone wants the product—keep prompting Lovable/Bolt for free first.</li>
+          <li>You need formal HIPAA, PCI-DSS, or SOC 2 certification for a healthcare or banking product (these reviews are point-in-time engineering audits, not compliance certifications).</li>
+          <li>You want someone to build a brand-new idea from scratch—I strictly harden and finish software that already exists.</li>
+        </ul>
+      </div>
+      <div class="qual-col">
+        <h3 style="color:var(--pass);">Hire me when...</h3>
+        <ul class="qual-list yes">
+          <li>You have real users, a pilot client, or a launch date—and cannot afford leaked user data or silent Stripe billing failures.</li>
+          <li>You've burned $50+ in AI credits stuck in a circular bug loop on auth, Supabase RLS, webhooks, or Vercel deployment.</li>
+          <li>You want clean, documented code on your own GitHub/Supabase/Stripe accounts that any future developer can actually work in.</li>
+        </ul>
       </div>
     </section>
 
-    <section id="faq">
-      <div class="container">
-        <div class="eyebrow">FAQ</div>
-        <h2>Common questions</h2>
-        <details>
-          <summary>Will you mess up my live app or overwrite my Lovable/Bolt project?</summary>
-          <p>No. We always work on a separate git branch and verify a database backup exists before applying any schema or RLS change. You review and approve before merging.</p>
-        </details>
-        <details>
-          <summary>Do you work on healthcare (HIPAA), banking, or regulated apps?</summary>
-          <p>Not under our standard fixed-price packages. We focus on B2B SaaS, internal tools, marketplaces, and creator/consumer web apps without formal regulatory compliance mandates.</p>
-        </details>
-        <details>
-          <summary>What if my app uses AI features in production—whose API keys do you use?</summary>
-          <p>Always yours. We wire all runtime AI calls to your own server-side API keys (OpenAI, Anthropic, etc.) with rate limiting so you own 100% of your accounts and billing.</p>
-        </details>
-        <details>
-          <summary>What happens if you can't fix my $149 Unstick blocker?</summary>
-          <p>You pay $0 (full refund), and you keep our written root-cause notes so you know exactly what needs to happen next.</p>
-        </details>
+    <!-- FOOTER -->
+    <footer>
+      <div>Dhruv Bhatnagar · Production Hardening for AI-Built Apps · Independent Practice</div>
+      <div style="display:flex; gap:18px;">
+        <a href="https://github.com/Dhruv-Bhatnagar3/shiplastmile" target="_blank" rel="noopener">GitHub Scanner</a>
+        <a href="#scanner">Pre-Flight Tool</a>
+        <a href="#" data-cta="cal">Start Triage</a>
       </div>
-    </section>
-  </main>
+    </footer>
+  </div>
 
-  <!-- Interactive Triage Modal (works out-of-the-box before Stripe/Cal links are configured) -->
+  <!-- TRIAGE BRIEF MODAL -->
   <div class="modal-backdrop" id="triage-modal" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-head">
-        <h3 id="modal-title">Start Your Triage Brief</h3>
+        <h3>Scope &amp; Triage Brief</h3>
         <button class="close-btn" id="close-modal" aria-label="Close">×</button>
       </div>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
-        Fill out 30 seconds of details to generate a clean scope brief you can send directly on Upwork, Fiverr, or GitHub.
+      <p style="font-size:0.9rem; color:var(--ink-2); margin-bottom:16px;">
+        Describe your stack and blocker to generate a clean fixed-scope brief (or open a triage ticket directly).
       </p>
       <div class="field">
-        <label>Package</label>
+        <label>Engagement Code</label>
         <select id="f-offer">
-          <option value="Unstick — $149 flat (1 blocker in 24h)">Unstick — $149 flat (1 blocker in 24h)</option>
-          <option value="Launch-Ready Audit — $349 flat (25-point + critical fixes)">Launch-Ready Audit — $349 flat (25-point + critical fixes)</option>
-          <option value="Launch-Ready Sprint — $950–$2,500 (5 days to prod)">Launch-Ready Sprint — $950–$2,500 (5 days to prod)</option>
-          <option value="Monthly Care Plan — $299/mo">Monthly Care Plan — $299/mo</option>
+          <option value="ENG-01 Unstick ($149 · 24h, fixed or free)">ENG-01 — Unstick ($149 · 24h, fixed or free)</option>
+          <option value="AUD-25 Launch-Ready Audit ($349 · 25-point + critical fixes)">AUD-25 — Launch-Ready Audit ($349 · 25-point + critical fixes)</option>
+          <option value="SPR-05 Launch-Ready Sprint ($950–$2,500 · 5 days)">SPR-05 — Launch-Ready Sprint ($950–$2,500 · 5 days)</option>
+          <option value="OPS-01 Care Plan ($299/mo)">OPS-01 — Care Plan ($299/mo)</option>
         </select>
       </div>
       <div class="field">
-        <label>Your Stack</label>
+        <label>Stack</label>
         <input id="f-stack" type="text" placeholder="e.g. Lovable + Supabase + Stripe + Vercel" />
       </div>
       <div class="field">
-        <label>What's broken or blocking launch?</label>
-        <textarea id="f-blocker" rows="3" placeholder="e.g. Stripe checkout works but Supabase user plan never upgrades..."></textarea>
+        <label>Exact Blocker / Launch Goal</label>
+        <textarea id="f-blocker" rows="3" placeholder="e.g. Stripe checkout succeeds in test mode, fails live webhook 401 on Supabase Edge Function..."></textarea>
       </div>
-      <div class="cta-row">
-        <button class="btn btn-primary btn-sm" id="gen-brief">Generate &amp; Copy Brief</button>
-        <a id="modal-gh" href="https://github.com/Dhruv-Bhatnagar3/shiplastmile/issues/new" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open GitHub Triage Issue ↗</a>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-ink" id="gen-brief">Copy Brief</button>
+        <a id="modal-gh" href="https://github.com/Dhruv-Bhatnagar3/shiplastmile/issues/new" target="_blank" rel="noopener" class="btn btn-ghost">Open GitHub Triage ↗</a>
       </div>
       <pre class="brief-out" id="brief-out"></pre>
     </div>
   </div>
 
-  <footer>
-    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <span>© 2026 ShipLastMile. Fixed-price production finishing for AI-started apps.</span>
-      <span>Security reviews are point-in-time engineering audits, not formal compliance certifications.</span>
-    </div>
-  </footer>
-
   <script src="./config.js"></script>
   <script>
     const cfg = window.SHIPLASTMILE_CONFIG || {};
-    if (cfg.brandName) document.getElementById("brand-text").textContent = cfg.brandName;
     if (cfg.githubRepoUrl) {
       document.getElementById("github-link").href = cfg.githubRepoUrl;
       document.getElementById("modal-gh").href = cfg.githubRepoUrl + "/issues/new";
     }
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    // Dossier Before/After toggle
+    document.querySelectorAll("[data-dossier]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".case-panel").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll("[data-dossier]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
+        const isAfter = btn.dataset.dossier === "after";
+        document.getElementById("dossier-before").style.display = isAfter ? "none" : "block";
+        document.getElementById("dossier-after").style.display = isAfter ? "block" : "none";
+        const stamp = document.getElementById("dossier-stamp");
+        stamp.textContent = isAfter ? "PASS · 0 CRIT" : "FAIL · 6 CRIT";
+        stamp.className = "stamp " + (isAfter ? "stamp-pass" : "stamp-fail");
       });
     });
 
-    // CTA routing (uses live Stripe / Cal.com link when set in config.js, else opens Triage Modal)
+    // Case Diff tabs
+    document.querySelectorAll("[data-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-case]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".diff-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.case).classList.add("active");
+      });
+    });
+
+    // LIVE IN-BROWSER PRE-FLIGHT SCANNER (same deterministic checks as audit-runner.mjs)
+    const PRESETS = {
+      supabase: `// Client file (Lovable / Next.js)
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!;
+export const supabase = createClient(url, supabaseKey);
+
+-- Supabase SQL migration
+CREATE TABLE public.client_invoices (
+  id uuid PRIMARY KEY,
+  user_id uuid NOT NULL,
+  amount_cents integer NOT NULL
+);
+
+CREATE POLICY "Allow all" ON public.profiles
+  FOR ALL USING (true) WITH CHECK (true);`,
+
+      stripe: `// app/api/checkout/route.ts
+const session = await stripe.checkout.sessions.create({
+  line_items: [{ price_data: { unit_amount: body.amount }, quantity: 1 }],
+  success_url: "http://localhost:3000/dashboard?paid=true",
+});
+
+// app/api/webhooks/stripe/route.ts
+export async function POST(req: Request) {
+  const event = await req.json();
+  if (event.type === "checkout.session.completed") {
+    await supabase.rpc("add_user_credits", { p_user_id: body.userId });
+  }
+}`,
+
+      clean: `// Hardened Supabase + Stripe Webhook
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+ALTER TABLE public.client_invoices ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "own_rows" ON public.client_invoices
+  FOR SELECT USING (auth.uid() = user_id);
+
+const rawBody = await req.text();
+const event = stripe.webhooks.constructEvent(rawBody, sig, secret);
+await supabase.from("stripe_events").insert({ id: event.id });`
+    };
+
+    function runLocalScan(raw) {
+      const code = raw
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .split("\n")
+        .map((l) => l.replace(/--.*$/, "").replace(/(^|[^:])\/\/.*$/, "$1"))
+        .join("\n");
+
+      const findings = [];
+      if (/\b(VITE_|NEXT_PUBLIC_)[A-Z0-9_]*(SERVICE_ROLE|SECRET|PRIVATE_KEY|WEBHOOK_SECRET)[A-Z0-9_]*/.test(code)) {
+        findings.push({
+          sev: "CRITICAL", id: "SEC-04",
+          title: "Secret / service_role key exposed via NEXT_PUBLIC_ or VITE_ prefix",
+          fix: "Move to server-only env var, switch browser client to anon key, and rotate the exposed key."
+        });
+      }
+      if (/\bsk_(live|test)_[A-Za-z0-9]{16,}\b|\bwhsec_[A-Za-z0-9]{16,}\b/.test(code)) {
+        findings.push({
+          sev: "CRITICAL", id: "SEC-01",
+          title: "Hardcoded Stripe secret / webhook signing key detected",
+          fix: "Remove key from source, load from server process.env, and rotate immediately in Stripe."
+        });
+      }
+      const created = [...code.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?["`]?([a-zA-Z0-9_]+)/gi)].map((m) => m[1].toLowerCase());
+      const rlsOn = new Set([...code.matchAll(/alter\s+table\s+(?:only\s+)?(?:public\.)?["`]?([a-zA-Z0-9_]+)["`]?\s+enable\s+row\s+level\s+security/gi)].map((m) => m[1].toLowerCase()));
+      for (const tbl of created) {
+        if (!rlsOn.has(tbl)) {
+          findings.push({
+            sev: "CRITICAL", id: "SUPA-02",
+            title: `Table \`${tbl}\` created without ENABLE ROW LEVEL SECURITY`,
+            fix: `Add ALTER TABLE public.${tbl} ENABLE ROW LEVEL SECURITY; and explicit auth.uid() policies.`
+          });
+        }
+      }
+      if (/using\s*\(\s*true\s*\)|with\s+check\s*\(\s*true\s*\)/i.test(code)) {
+        findings.push({
+          sev: "CRITICAL", id: "SUPA-03",
+          title: "Permissive RLS policy (`USING (true)` / `WITH CHECK (true)`)",
+          fix: "Restrict policy to auth.uid() = user_id and block direct updates to plan/is_admin columns."
+        });
+      }
+      if (/checkout\.sessions\.create/.test(code) && /unit_amount\s*:\s*(body|req\.body|data)\./.test(code)) {
+        findings.push({
+          sev: "CRITICAL", id: "PAY-04",
+          title: "Stripe checkout trusts client-supplied price/amount",
+          fix: "Map a validated planId to server-side Stripe Price IDs; never trust browser amounts."
+        });
+      }
+      if (/checkout\.session\.completed/.test(code) && !/constructEvent\s*\(/.test(code)) {
+        findings.push({
+          sev: "CRITICAL", id: "PAY-02",
+          title: "Stripe webhook missing signature verification (`constructEvent`)",
+          fix: "Read raw body via await req.text() and verify stripe-signature with STRIPE_WEBHOOK_SECRET."
+        });
+      }
+      if (/checkout\.session\.completed/.test(code) && !/event\.id|stripe_events|idempoten|onConflict/i.test(code)) {
+        findings.push({
+          sev: "HIGH", id: "PAY-03",
+          title: "Stripe webhook lacks visible event.id idempotency guard",
+          fix: "Insert event.id into a unique stripe_events table before fulfilling credits or upgrades."
+        });
+      }
+      if (/http:\/\/localhost:\d+/.test(code)) {
+        findings.push({
+          sev: "HIGH", id: "DEPLOY-01",
+          title: "Hardcoded localhost URL breaks production redirects",
+          fix: "Read base URL from process.env.NEXT_PUBLIC_APP_URL and fail fast if unset."
+        });
+      }
+
+      const statusEl = document.getElementById("scan-status");
+      const outEl = document.getElementById("scan-results");
+      if (findings.length === 0) {
+        statusEl.textContent = "PASS · 0 ISSUES";
+        statusEl.className = "tag-pass";
+        outEl.innerHTML = `<div class="scan-item"><span class="tag-pass">[PASS]</span> No static pre-flight blockers detected in this snippet.<span class="scan-fix">Full 25-point audits also test live auth flows, Edge Function JWTs, Storage buckets, and Stripe live webhooks.</span></div>`;
+        return;
+      }
+      const crits = findings.filter((f) => f.sev === "CRITICAL").length;
+      statusEl.textContent = `FAIL · ${crits} CRIT / ${findings.length} TOTAL`;
+      statusEl.className = "tag-crit";
+      outEl.innerHTML = findings.map((f) => `
+        <div class="scan-item">
+          <span class="${f.sev === "CRITICAL" ? "tag-crit" : "tag-high"}">[${f.sev}] ${f.id}</span> — ${f.title}
+          <span class="scan-fix">Fix: ${f.fix}</span>
+        </div>
+      `).join("");
+    }
+
+    const inputEl = document.getElementById("scanner-input");
+    inputEl.value = PRESETS.supabase;
+    runLocalScan(inputEl.value);
+    inputEl.addEventListener("input", () => runLocalScan(inputEl.value));
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        inputEl.value = PRESETS[btn.dataset.preset];
+        runLocalScan(inputEl.value);
+      });
+    });
+
+    // Modal + CTA routing
     const modal = document.getElementById("triage-modal");
     const offerSelect = document.getElementById("f-offer");
     const briefOut = document.getElementById("brief-out");
-
     document.querySelectorAll("[data-cta]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
         const type = btn.dataset.cta;
         if (type === "unstick" && cfg.stripeUnstickUrl) return window.open(cfg.stripeUnstickUrl, "_blank");
         if (type === "audit" && cfg.stripeAuditUrl) return window.open(cfg.stripeAuditUrl, "_blank");
         if (type === "cal" && cfg.calBookingUrl) return window.open(cfg.calBookingUrl, "_blank");
-
         if (type === "unstick") offerSelect.selectedIndex = 0;
         if (type === "audit") offerSelect.selectedIndex = 1;
-        if (btn.dataset.offer && btn.dataset.offer.includes("Sprint")) offerSelect.selectedIndex = 2;
-        if (btn.dataset.offer && btn.dataset.offer.includes("Care")) offerSelect.selectedIndex = 3;
+        if (btn.dataset.offer?.includes("Sprint")) offerSelect.selectedIndex = 2;
+        if (btn.dataset.offer?.includes("Care")) offerSelect.selectedIndex = 3;
         briefOut.style.display = "none";
         modal.classList.add("open");
       });
     });
-
     document.getElementById("close-modal").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
-
     document.getElementById("gen-brief").addEventListener("click", async () => {
       const text = [
-        `Package: ${offerSelect.value}`,
-        `Stack: ${document.getElementById("f-stack").value || "Lovable / Supabase / Stripe"}`,
-        `Blocker: ${document.getElementById("f-blocker").value || "(Describe error or paste repo link)"}`,
+        `Engagement: ${offerSelect.value}`,
+        `Stack: ${document.getElementById("f-stack").value || "Lovable + Supabase + Stripe"}`,
+        `Blocker: ${document.getElementById("f-blocker").value || "(Describe error or repo link)"}`,
       ].join("\n");
       briefOut.textContent = text;
       briefOut.style.display = "block";
       try {
         await navigator.clipboard.writeText(text);
-        document.getElementById("gen-brief").textContent = "Copied to Clipboard ✓";
-        setTimeout(() => (document.getElementById("gen-brief").textContent = "Generate & Copy Brief"), 2000);
+        document.getElementById("gen-brief").textContent = "Copied ✓";
+        setTimeout(() => (document.getElementById("gen-brief").textContent = "Copy Brief"), 2000);
       } catch {}
     });
   </script>
